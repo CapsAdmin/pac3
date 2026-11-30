@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Publish to Steam Workshop
-        uses: PAC3-Server/gmod-upload@7979dbc876ae86194f57b53bd4b8436d70593b25
+        uses: PAC3-Server/gmod-upload@d9fe527b2cfa5a5c135b3a5a6212de697a10a22a
         env:
           STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
           STEAM_CONFIG_VDF: ${{ secrets.STEAM_CONFIG_VDF }}
