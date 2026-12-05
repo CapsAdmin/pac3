@@ -78,7 +78,15 @@ end
 
 function PART:GetDynamicProperties()
 	local ent = self:GetOwner()
-	if not ent:IsValid() or not ent:GetBodyGroups() then return end
+	if not ent:IsValid() then return end
+
+	local model = ent:GetModel()
+
+	if self.cached_dynamic_props and self.cached_dynamic_props_ent == ent and self.cached_dynamic_props_model == model then
+		return self.cached_dynamic_props
+	end
+
+	if not ent:GetBodyGroups() then return end
 
 	local tbl = {}
 
@@ -144,6 +152,10 @@ function PART:GetDynamicProperties()
 			}
 		end
 	end
+
+	self.cached_dynamic_props = tbl
+	self.cached_dynamic_props_ent = ent
+	self.cached_dynamic_props_model = model
 
 	return tbl
 end
