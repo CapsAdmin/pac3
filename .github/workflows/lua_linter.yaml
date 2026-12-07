@@ -13,22 +13,20 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@master
-
-      - name: Get any changed files
-        id: changed-files
-        uses: tj-actions/changed-files@v41
+      - uses: actions/checkout@v4
         with:
-          files: |
-            **.lua
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
 
       - name: Download GluaFixer
-        if: steps.changed-files.outputs.any_changed
         run: |
           curl -o glualint.zip -L https://github.com/FPtje/GLuaFixer/releases/download/1.28.0/glualint-1.28.0-x86_64-linux.zip
           unzip glualint.zip
 
-      - name: Lint Code
-        if: steps.changed-files.outputs.any_changed
+      - name: Lint changed lines
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          ./glualint ${{ steps.changed-files.outputs.all_changed_files }}
+          chmod +x .github/lint-changed.sh
+          ./.github/lint-changed.sh
