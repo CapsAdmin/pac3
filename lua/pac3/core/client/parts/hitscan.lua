@@ -94,8 +94,10 @@ function PART:Initialize()
 	if not GetConVar("pac_sv_hitscan"):GetBool() or pac.Blocked_Combat_Parts[self.ClassName] then self:SetError("hitscan parts are disabled on this server!") end
 end
 
-function PART:OnShow()
-	self:Shoot()
+function PART:OnShow(from_rendering)
+	if not from_rendering then
+		self:Shoot()
+	end
 end
 
 function PART:OnDraw()
