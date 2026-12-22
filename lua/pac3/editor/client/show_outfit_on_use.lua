@@ -75,7 +75,7 @@ do
 end
 
 function pace.OnUseOnlyUpdates(cvar, ...)
-	pace.Call("OnUseOnlyUpdates", ...)
+	pace.CallHook("OnUseOnlyUpdates", ...)
 end
 
 cvars.AddChangeCallback("pac_onuse_only", pace.OnUseOnlyUpdates, "PAC3")
