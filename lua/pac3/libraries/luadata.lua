@@ -256,6 +256,9 @@ end
 function luadata.Encode(tbl, __brackets)
 	if luadata.Hushed then return end
 
+	-- an error during an earlier encode leaves this too high
+	if not __brackets then tab = 0 end
+
 	local str = __brackets and "{\n" or ""
 
 	for key, value in pairs(tbl) do
