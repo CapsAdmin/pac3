@@ -3,8 +3,8 @@ local BUILDER, PART = pac.PartTemplate("base")
 PART.ClassName = "faceposer"
 
 PART.FriendlyName = "face poser"
-PART.Icon = 'icon16/monkey.png'
-PART.Group = 'entity'
+PART.Icon = "icon16/monkey.png"
+PART.Group = "entity"
 
 
 BUILDER:StartStorableVars()
@@ -94,6 +94,13 @@ function PART:GetDynamicProperties()
 	if not ent:IsValid() then return end
 	if ent.GetFlexNum and ent:GetFlexNum() and ent:GetFlexNum() == 0 then return end
 
+	local model = ent:GetModel()
+	local prettify = prettify_name:GetBool()
+
+	if self.dynamic_props and self.dynamic_props_ent == ent and self.dynamic_props_model == model and self.dynamic_props_prettify == prettify then
+		return self.dynamic_props
+	end
+
 	local tbl = {}
 
 	for i = 0, ent:GetFlexNum() - 1 do
@@ -103,16 +110,16 @@ function PART:GetDynamicProperties()
 			key = name,
 			sort_key = -i,
 			get = function()
-				local weight_map = util.JSONToTable(self:GetFlexWeights()) or {}
-
-				return weight_map[name] or 0
+				return self:GetWeightMap()[name] or 0
 			end,
 			set = function(val)
-				local weight_map = util.JSONToTable(self:GetFlexWeights()) or {}
+				val = tonumber(val) or 0
 
-				weight_map[name] = tonumber(val) or 0
+				local weight_map = self:GetWeightMap()
+				if weight_map[name] == val then return end
 
-				self:SetFlexWeights(util.TableToJSON(weight_map))
+				weight_map[name] = val
+				self.weight_map_dirty = true
 			end,
 			udata = {
 				editor_friendly = PrettifyName(name),
@@ -127,6 +134,11 @@ function PART:GetDynamicProperties()
 			},
 		}
 	end
+
+	self.dynamic_props = tbl
+	self.dynamic_props_ent = ent
+	self.dynamic_props_model = model
+	self.dynamic_props_prettify = prettify
 
 	return tbl
 end
@@ -144,8 +156,25 @@ function PART:GetNiceName()
 	return "face pose"
 end
 
+function PART:SetFlexWeights(str)
+	self.FlexWeights = tostring(str)
+	self.weight_map_dirty = nil
+end
+
+function PART:GetFlexWeights()
+	if self.weight_map_dirty then
+		self.FlexWeights = util.TableToJSON(self.weight_map)
+		self.last_data = self.FlexWeights
+		self.weight_map_dirty = nil
+	end
+
+	return self.FlexWeights
+end
+
 function PART:GetWeightMap()
-	local data = self:GetFlexWeights()
+	if self.weight_map_dirty then return self.weight_map end
+
+	local data = self.FlexWeights
 
 	if data ~= self.last_data then
 		self.weight_map = util.JSONToTable(data) or {}
